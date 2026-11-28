@@ -185,7 +185,7 @@
     /* Tabs Bar */
     .tab-nav {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 12px;
     }
 
@@ -571,6 +571,15 @@
           <span>neon.py</span>
         </div>
       </div>
+
+      <!-- 6. letter.py -->
+      <div class="tab-btn" data-id="letter">
+        <div class="tab-icon">💌</div>
+        <div class="tab-info">
+          <h3>Love Letter</h3>
+          <span>letter.py</span>
+        </div>
+      </div>
     </div>
 
     <!-- Exhibition Area -->
@@ -589,6 +598,7 @@
           <img id="view-lily" class="art-layer" src="lily.gif" alt="lily.py">
           <img id="view-love" class="art-layer" src="love.gif" alt="love.py">
           <img id="view-neon" class="art-layer" src="neon.gif" alt="neon.py">
+          <img id="view-letter" class="art-layer" src="letter.gif" alt="letter.py">
           <div class="stage-watermark">
             ✨ <span class="wm-name">by yuzare</span>
           </div>
@@ -678,6 +688,14 @@
         cmd: "py neon.py",
         desc: "Animasi asli <strong>neon.py</strong> yang digambar guratan demi guratan (5600 goresan garis neon). Membentuk kurva kupu-kupu transendental Temple H. Fay dengan gradasi warna dari cyan elektrik, sapphire blue, hingga ungu magenta.",
         formula: "Fay's Curve: r = e^(cos a) - 2 cos(4a) + sin⁵(a / 12) + 5,600 Line Segments"
+      },
+      letter: {
+        title: "Love Letter 'For You' (ASCII Fire to Flower)",
+        file: "letter.py",
+        gif: "letter.gif",
+        cmd: "py letter.py",
+        desc: "Animasi asli <strong>letter.py</strong> bergaya sinematik ASCII terminal art. Menampilkan amplop surat cinta tertutup dengan stempel lilin hati merah bertuliskan 'FOR YOU'. Kursor bergerak mengklik stempel, memicu percikan api dan asap yang membakar amplop lalu mekar menjadi bunga bercahaya keemasan.",
+        formula: "Heat Diffusion Grid + Perlin Value Noise + Spark & Smoke Particle Dynamics"
       }
     };
 

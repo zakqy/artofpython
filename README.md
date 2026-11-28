@@ -26,7 +26,11 @@
    - Temple H. Fay's transcendental butterfly curve drawn with 5,600 electric neon particle strokes.
    - Run: `py neon.py`
 
-6. **🌅 Golden Sunset (`sunset.py`)**
+6. **💌 Love Letter 'For You' (`letter.py`)**
+   - Cinematic ASCII envelope with a wax seal that burns into flames, smoke, and blooms into a glowing golden flower.
+   - Run: `py letter.py`
+
+7. **🌅 Golden Sunset (`sunset.py`)**
    - Tkinter Canvas sunset with glowing aura, dynamic water reflections, layered mountain ridges, and birds.
    - Run: `py sunset.py`
 
