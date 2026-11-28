@@ -215,6 +215,8 @@
       transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
       backdrop-filter: blur(12px);
       position: relative;
+      min-width: 0;
+      overflow: hidden;
     }
 
     .tab-btn:hover {
@@ -251,6 +253,14 @@
       flex-shrink: 0;
     }
 
+    .tab-info {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
     .tab-info h3 {
       font-size: 14px;
       font-weight: 700;
@@ -259,12 +269,17 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      width: 100%;
     }
 
     .tab-info span {
       font-size: 12px;
       color: var(--text-muted);
       font-family: 'Fira Code', monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
     }
 
     /* Exhibition Viewport Area */
@@ -587,10 +602,13 @@
       }
 
       .tab-btn {
+        flex: 0 0 auto;
         min-width: 155px;
+        max-width: 210px;
         padding: 10px 12px;
         gap: 10px;
         border-radius: 12px;
+        overflow: hidden;
       }
 
       .tab-icon {
@@ -598,23 +616,46 @@
         height: 38px;
         font-size: 20px;
         border-radius: 10px;
+        flex-shrink: 0;
+      }
+
+      .tab-info {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
       }
 
       .tab-info h3 {
         font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+        width: 100%;
+        max-width: 100%;
       }
 
       .tab-info span {
         font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+        width: 100%;
+        max-width: 100%;
       }
 
       .stage-container {
         border-radius: 14px;
         height: 370px;
+        overflow: hidden;
       }
 
       .stage-display {
         height: 370px;
+        overflow: hidden;
       }
 
       .stage-badge {
@@ -622,6 +663,10 @@
         left: 10px;
         padding: 4px 10px;
         font-size: 10.5px;
+        max-width: calc(100% - 90px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .stage-watermark {
@@ -648,10 +693,20 @@
         padding: 18px 16px;
         border-radius: 14px;
         gap: 14px;
+        overflow: hidden;
+        max-width: 100%;
+      }
+
+      .details-header {
+        max-width: 100%;
+        overflow: hidden;
       }
 
       .details-header h2 {
         font-size: 18px;
+        word-break: break-word;
+        overflow-wrap: break-word;
+        max-width: 100%;
       }
 
       .details-desc {
@@ -688,8 +743,17 @@
         height: 310px;
       }
       .tab-btn {
+        flex: 0 0 auto;
         min-width: 140px;
+        max-width: 170px;
         padding: 8px 10px;
+        overflow: hidden;
+      }
+      .tab-info h3 {
+        font-size: 12px;
+      }
+      .tab-info span {
+        font-size: 10px;
       }
       .brand-text h1 {
         font-size: 17px;
