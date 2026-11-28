@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ART OF PYTHON — Official Python Mathematical Art Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Fira+Code:wght@400;500;700&family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #06060a;
+      --card-bg: rgba(16, 17, 26, 0.82);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --accent: #ff2a6d;
+      --accent-glow: rgba(255, 42, 109, 0.4);
+      --cyan: #05d9e8;
+      --purple: #9d4edd;
+      --gold: #ffc000;
+      --text: #f1f5f9;
+      --text-muted: #8c93a8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Ambient Glow */
+    .ambient-glow {
+      position: fixed;
+      top: -25%;
+      left: 15%;
+      width: 70vw;
+      height: 70vw;
+      background: radial-gradient(circle, rgba(157, 78, 221, 0.12) 0%, rgba(255, 42, 109, 0.07) 40%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(100px);
+    }
+
+    /* Header */
+    header {
+      position: relative;
+      z-index: 10;
+      padding: 20px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(20px);
+      background: rgba(6, 6, 10, 0.8);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #ff2a6d, #9d4edd);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 0 25px var(--accent-glow);
+    }
+
+    .brand-text h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 2.5px;
+      background: linear-gradient(90deg, #ffffff, #ff758c, #05d9e8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-family: 'Fira Code', monospace;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .badge-python {
+      background: rgba(5, 217, 232, 0.12);
+      border: 1px solid rgba(5, 217, 232, 0.3);
+      color: var(--cyan);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-family: 'Fira Code', monospace;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-creator {
+      background: linear-gradient(135deg, rgba(255, 42, 109, 0.15), rgba(157, 78, 221, 0.2));
+      border: 1px solid rgba(255, 42, 109, 0.4);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 0 15px rgba(255, 42, 109, 0.25);
+    }
+
+    .badge-creator strong {
+      color: var(--cyan);
+      font-family: 'Fira Code', monospace;
+      letter-spacing: 0.5px;
+    }
+
+    .stage-watermark {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      background: rgba(8, 9, 14, 0.7);
+      backdrop-filter: blur(10px);
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.9);
+      font-family: 'Fira Code', monospace;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      pointer-events: none;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .stage-watermark .wm-name {
+      color: var(--accent);
+      text-shadow: 0 0 8px var(--accent);
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00ff88;
+      box-shadow: 0 0 10px #00ff88;
+    }
+
+    /* Main Container */
+    main {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 1540px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 30px 40px;
+      gap: 22px;
+    }
+
+    /* Tabs Bar */
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      .tab-nav {
+        display: flex;
+        overflow-x: auto;
+        padding-bottom: 8px;
+      }
+      .tab-btn {
+        min-width: 210px;
+      }
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      backdrop-filter: blur(12px);
+      position: relative;
+    }
+
+    .tab-btn:hover {
+      background: rgba(30, 32, 48, 0.9);
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(255, 42, 109, 0.2), rgba(157, 78, 221, 0.15));
+      border-color: var(--accent);
+      box-shadow: 0 0 25px var(--accent-glow);
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 20%;
+      right: 20%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .tab-icon {
+      font-size: 28px;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tab-info h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-info span {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: 'Fira Code', monospace;
+    }
+
+    /* Exhibition Viewport Area */
+    .exhibition-view {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 24px;
+      flex: 1;
+      min-height: 640px;
+    }
+
+    @media (max-width: 1080px) {
+      .exhibition-view {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Screen Stage */
+    .stage-container {
+      background: #020205;
+      border-radius: 18px;
+      border: 1px solid var(--card-border);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .stage-display {
+      width: 100%;
+      height: 100%;
+      max-height: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      position: relative;
+    }
+
+    .art-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.15s ease;
+      pointer-events: none;
+    }
+
+    .art-layer.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* Overlay Badge */
+    .stage-badge {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      background: rgba(10, 11, 18, 0.75);
+      backdrop-filter: blur(10px);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-family: 'Fira Code', monospace;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stage-actions {
+      position: absolute;
+      bottom: 18px;
+      right: 18px;
+      display: flex;
+      gap: 8px;
+      background: rgba(10, 11, 18, 0.8);
+      backdrop-filter: blur(12px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-icon {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-icon:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: scale(1.05);
+    }
+
+    /* Sidebar Details */
+    .details-pane {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      backdrop-filter: blur(16px);
+    }
+
+    .details-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tag-file {
+      font-size: 12px;
+      padding: 4px 10px;
+      background: rgba(255, 42, 109, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(255, 42, 109, 0.3);
+      border-radius: 6px;
+      display: inline-block;
+      font-family: 'Fira Code', monospace;
+      width: fit-content;
+    }
+
+    .details-header h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 4px;
+    }
+
+    .details-desc {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #cbd5e1;
+    }
+
+    .formula-box {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .formula-title {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-family: 'Fira Code', monospace;
+    }
+
+    .formula-code {
+      font-family: 'Fira Code', monospace;
+      font-size: 12px;
+      color: var(--cyan);
+      word-break: break-all;
+    }
+
+    /* Command Runner Box */
+    .run-box {
+      background: rgba(5, 217, 232, 0.05);
+      border: 1px dashed rgba(5, 217, 232, 0.35);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .run-title {
+      font-size: 11px;
+      color: #8be9fd;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+
+    .run-cmd {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-family: 'Fira Code', monospace;
+      font-size: 12.5px;
+      color: #50fa7b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 10;
+      padding: 20px 36px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--card-border);
+      background: rgba(6, 6, 10, 0.8);
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🐍</div>
+      <div class="brand-text">
+        <h1>ART OF PYTHON</h1>
+        <p>100% Authentic Python Mathematical Art Gallery</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="badge-creator">
+        <span>Curated & Presented</span>
+        <strong>by yuzare</strong>
+      </div>
+      <div class="badge-python">
+        <div class="badge-dot"></div>
+        <span>RENDERED DIRECTLY FROM .PY</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Showcase -->
+  <main>
+    <!-- 5 Selection Tabs -->
+    <div class="tab-nav">
+      <!-- 1. eye.py -->
+      <div class="tab-btn active" data-id="eye">
+        <div class="tab-icon">👁️</div>
+        <div class="tab-info">
+          <h3>Eye to Space</h3>
+          <span>eye.py</span>
+        </div>
+      </div>
+
+      <!-- 2. flow.py -->
+      <div class="tab-btn" data-id="flow">
+        <div class="tab-icon">🌸</div>
+        <div class="tab-info">
+          <h3>Pointillism Flower</h3>
+          <span>flow.py</span>
+        </div>
+      </div>
+
+      <!-- 3. lily.py -->
+      <div class="tab-btn" data-id="lily">
+        <div class="tab-icon">🌺</div>
+        <div class="tab-info">
+          <h3>Fantasy Lily</h3>
+          <span>lily.py</span>
+        </div>
+      </div>
+
+      <!-- 4. love.py -->
+      <div class="tab-btn" data-id="love">
+        <div class="tab-icon">💖</div>
+        <div class="tab-info">
+          <h3>Love Heart</h3>
+          <span>love.py</span>
+        </div>
+      </div>
+
+      <!-- 5. neon.py -->
+      <div class="tab-btn" data-id="neon">
+        <div class="tab-icon">🦋</div>
+        <div class="tab-info">
+          <h3>Neon Butterfly</h3>
+          <span>neon.py</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exhibition Area -->
+    <div class="exhibition-view">
+      <!-- Stage Display -->
+      <div class="stage-container">
+        <div class="stage-badge">
+          <span id="badgeFileType">eye.py</span>
+          <span>•</span>
+          <span style="color:#00ff88;">ORIGINAL PYTHON OUTPUT</span>
+        </div>
+
+        <div class="stage-display">
+          <img id="view-eye" class="art-layer active" src="eye.gif" alt="eye.py">
+          <img id="view-flow" class="art-layer" src="flower.gif" alt="flow.py">
+          <img id="view-lily" class="art-layer" src="lily.gif" alt="lily.py">
+          <img id="view-love" class="art-layer" src="love.gif" alt="love.py">
+          <img id="view-neon" class="art-layer" src="neon.gif" alt="neon.py">
+          <div class="stage-watermark">
+            ✨ <span class="wm-name">by yuzare</span>
+          </div>
+        </div>
+
+        <div class="stage-actions">
+          <button class="btn-icon" id="btnRestart" title="Restart GIF Animation">🔄</button>
+          <button class="btn-icon" id="btnFullscreen" title="Fullscreen View">⛶</button>
+        </div>
+      </div>
+
+      <!-- Sidebar Details -->
+      <aside class="details-pane">
+        <div class="details-header">
+          <span class="tag-file" id="artFileTag">eye.py</span>
+          <h2 id="artTitle">Eye -> Space (ASCII Matrix Art)</h2>
+        </div>
+
+        <p class="details-desc" id="artDescription">
+          Animasi asli <strong>eye.py</strong> yang dirender karakter per karakter menggunakan font monospace (ASCII terminal matrix art). Menampilkan mata berkedip, serat iris dinamis, lalu melakukan zoom mendalam menembus pupil ke galaksi nebula jantung dan bintang-bintang di luar angkasa.
+        </p>
+
+        <div class="formula-box">
+          <span class="formula-title">Mathematical Formula & Algorithm</span>
+          <div class="formula-code" id="artFormula">
+            RAMP Character Density + Polar Coordinates (r, ia) + Heart Nebula Cubic Polynomial
+          </div>
+        </div>
+
+        <div class="run-box">
+          <span class="run-title">▶ Jalankan Langsung di Python Komputer Anda:</span>
+          <div class="run-cmd">
+            <span id="cmdText">py eye.py</span>
+            <button class="copy-btn" id="btnCopyCmd">Copy</button>
+          </div>
+        </div>
+
+        <div style="margin-top: auto; padding-top: 14px; border-top: 1px solid var(--card-border); font-size: 11.5px; color: var(--text-muted); text-align: center;">
+          File animasi di atas dihasilkan langsung oleh kode asli Python 3.14 di folder Anda.
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    ART OF PYTHON Gallery &copy; 2026 • Crafted with passion by <strong style="color: #ff2a6d;">yuzare</strong> • Visualisasi Asli dari Script Python: eye.py, flow.py, lily.py, love.py, neon.py.
+  </footer>
+
+  <script>
+    const ARTWORKS = {
+      eye: {
+        title: "Eye -> Space (ASCII Matrix Art)",
+        file: "eye.py",
+        gif: "eye.gif",
+        cmd: "py eye.py",
+        desc: "Animasi asli <strong>eye.py</strong> yang dirender karakter per karakter menggunakan font monospace (ASCII terminal matrix art). Menampilkan mata berkedip, serat iris dinamis, lalu melakukan zoom mendalam menembus pupil ke galaksi nebula jantung dan bintang-bintang di luar angkasa.",
+        formula: "RAMP Density + Polar Coordinates (r, ia) + Heart Nebula Cubic: (x² + y² - 1)³ - x²y³"
+      },
+      flow: {
+        title: "Pointillism Flower Bloom",
+        file: "flow.py",
+        gif: "flower.gif",
+        cmd: "py flow.py",
+        desc: "Animasi asli <strong>flow.py</strong> bergaya lukisan titik-titik (Pointillism). Bunga tumbuh dari benih dan tanah, memunculkan tangkai melengkung dinamis, daun-daun bertahap, dan kelopak bunga ungu berlapis yang mekar secara menakjubkan.",
+        formula: "Spline Stem Curvature + 4 Petal Layers (8, 6, 5, 4) + Palette Random Diffusion"
+      },
+      lily: {
+        title: "Fantasy Lily Bloom (Cinematic 3D)",
+        file: "lily.py",
+        gif: "lily.gif",
+        cmd: "py lily.py --show",
+        desc: "Animasi asli <strong>lily.py</strong> yang dirender menggunakan matplotlib dan FuncAnimation dalam gerak lambat (slow motion). Menampilkan 6 kelopak bunga lily dengan lengkungan 3D, bintik freckles, serbuk sari, dan bokeh cahaya melayang.",
+        formula: "3D Parametric Surface Projection: (X, Y, Z) → 2D Camera Tilt Angle + Smoothstep Easing"
+      },
+      love: {
+        title: "Love Heart (Multilingual Typographic)",
+        file: "love.py",
+        gif: "love.gif",
+        cmd: "py love.py",
+        desc: "Animasi asli <strong>love.py</strong> yang menyusun bentuk jantung hati matematis dari 20 bahasa ungkapan 'Aku Cinta Kamu' (I love you, Te amo, Je t'aime, dll.). Teks jatuh satu per satu dengan efek pantulan bayangan lalu berkilau (shimmer).",
+        formula: "Cardioid Heart: x = 16 sin³(a), y = 13 cos(a) - 5 cos(2a) - 2 cos(3a) - cos(4a)"
+      },
+      neon: {
+        title: "Neon Butterfly (Fay's Butterfly Curve)",
+        file: "neon.py",
+        gif: "neon.gif",
+        cmd: "py neon.py",
+        desc: "Animasi asli <strong>neon.py</strong> yang digambar guratan demi guratan (5600 goresan garis neon). Membentuk kurva kupu-kupu transendental Temple H. Fay dengan gradasi warna dari cyan elektrik, sapphire blue, hingga ungu magenta.",
+        formula: "Fay's Curve: r = e^(cos a) - 2 cos(4a) + sin⁵(a / 12) + 5,600 Line Segments"
+      }
+    };
+
+    let currentId = "eye";
+    const badgeFileType = document.getElementById("badgeFileType");
+    const artFileTag = document.getElementById("artFileTag");
+    const artTitle = document.getElementById("artTitle");
+    const artDescription = document.getElementById("artDescription");
+    const artFormula = document.getElementById("artFormula");
+    const cmdText = document.getElementById("cmdText");
+    const layers = document.querySelectorAll(".art-layer");
+
+    // Tab Navigation - Instant Switch (0ms delay, no reloading)
+    const tabs = document.querySelectorAll(".tab-btn");
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        tabs.forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+
+        currentId = tab.getAttribute("data-id");
+        const data = ARTWORKS[currentId];
+
+        // Instantly switch visible layer
+        layers.forEach(layer => layer.classList.remove("active"));
+        const target = document.getElementById("view-" + currentId);
+        if (target) {
+          target.classList.add("active");
+        }
+
+        badgeFileType.innerText = data.file;
+        artFileTag.innerText = data.file;
+        artTitle.innerText = data.title;
+        artDescription.innerHTML = data.desc;
+        artFormula.innerText = data.formula;
+        cmdText.innerText = data.cmd;
+      });
+    });
+
+    // Restart GIF Animation for currently active layer
+    document.getElementById("btnRestart").addEventListener("click", () => {
+      const target = document.getElementById("view-" + currentId);
+      if (target) {
+        const baseSrc = target.src.split("?")[0];
+        target.src = baseSrc + "?t=" + Date.now();
+      }
+    });
+
+    // Fullscreen View
+    document.getElementById("btnFullscreen").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.querySelector(".stage-container").requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    });
+
+    // Copy Terminal Command
+    document.getElementById("btnCopyCmd").addEventListener("click", () => {
+      const text = cmdText.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById("btnCopyCmd");
+        btn.innerText = "Copied!";
+        setTimeout(() => btn.innerText = "Copy", 1500);
+      });
+    });
+  </script>
+</body>
+</html>
