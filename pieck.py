@@ -127,9 +127,10 @@ class PieckArtApp:
         im = Image.open(self.image_path).convert("RGB")
         im = im.resize((self.cols, self.rows), Image.Resampling.LANCZOS)
 
-        # Enhance contrast slightly for vivid code art
-        im_enh = ImageEnhance.Contrast(im).enhance(1.25)
-        im_col = ImageEnhance.Color(im_enh).enhance(1.2)
+        # Multi-stage image enhancement for brilliant brightness and clarity
+        im_bright = ImageEnhance.Brightness(im).enhance(1.42)
+        im_contrast = ImageEnhance.Contrast(im_bright).enhance(1.32)
+        im_col = ImageEnhance.Color(im_contrast).enhance(1.50)
         im_edge = im.filter(ImageFilter.FIND_EDGES).convert("L")
 
         self.cells = []
@@ -139,12 +140,12 @@ class PieckArtApp:
                 rgb = im_col.getpixel((c, r))
                 edge = im_edge.getpixel((c, r))
 
-                # Relative luminance
-                lum = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]
-                norm_lum = max(0.0, min(1.0, lum / 255.0))
+                # Relative luminance with gamma lift for brilliant midtones and shadows
+                raw_lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255.0
+                norm_lum = max(0.0, min(1.0, m.pow(raw_lum, 0.72)))
 
                 # Edge character vs density character
-                if edge > 70 and norm_lum > 0.15:
+                if edge > 60 and norm_lum > 0.12:
                     ch = random.choice(["/", "\\", "|", "-", "+", "*", ")", "("])
                 else:
                     ramp_idx = int(norm_lum * NR)
@@ -166,43 +167,42 @@ class PieckArtApp:
         mode = COLOR_MODES[self.color_mode_idx]
 
         if mode == "original":
-            # Vivid Original Colors + dynamic breathing glow
-            pulse = 1.0 + 0.08 * m.sin(t * 2.2 + r * 0.08)
-            return (
-                min(255, int(rgb[0] * pulse)),
-                min(255, int(rgb[1] * pulse)),
-                min(255, int(rgb[2] * pulse))
-            )
+            # Vivid Original Colors + dynamic breathing glow & bright shadows
+            pulse = 1.0 + 0.10 * m.sin(t * 2.2 + r * 0.08)
+            cr = min(255, max(38, int(rgb[0] * pulse * 1.15)))
+            cg = min(255, max(38, int(rgb[1] * pulse * 1.15)))
+            cb = min(255, max(48, int(rgb[2] * pulse * 1.20)))
+            return (cr, cg, cb)
 
         elif mode == "cyberpunk":
-            # Electric Cyan and Vivid Magenta
-            f = lum
-            red = int(255 * (f ** 0.8))
-            green = int(50 + 180 * m.sin(f * m.pi))
-            blue = int(240 * (1 - f * 0.4))
+            # Electric Neon Cyan and Vivid Magenta
+            f = m.pow(lum, 0.75)
+            red = int(255 * (f ** 0.65))
+            green = int(60 + 195 * m.sin(f * m.pi))
+            blue = int(255 * (0.4 + 0.6 * f))
             return (min(255, red), min(255, green), min(255, blue))
 
         elif mode == "gold":
-            # Golden Sunset Amber
-            f = lum ** 0.9
+            # Radiant Golden Sunset Amber
+            f = m.pow(lum, 0.78)
             return (
-                min(255, int(255 * f)),
-                min(255, int(190 * (f ** 1.3))),
-                min(255, int(70 * (f ** 2.2)))
+                min(255, int(255 * f + 30)),
+                min(255, int(210 * (f ** 1.1) + 20)),
+                min(255, int(90 * (f ** 1.8) + 10))
             )
 
         elif mode == "matrix":
-            # Digital Green phosphor
-            f = lum
+            # Bright Phosphor Green Hacker Matrix
+            f = m.pow(lum, 0.75)
             return (
-                min(255, int(40 * f)),
-                min(255, int(255 * (f ** 0.75))),
-                min(255, int(90 * f))
+                min(255, int(50 * f)),
+                min(255, int(255 * (f ** 0.65) + 30)),
+                min(255, int(120 * f + 20))
             )
 
         else: # "noir"
-            # Silver monochrome
-            v = int(lum * 255)
+            # Crisp Silver Monochrome Noir
+            v = min(255, int(m.pow(lum, 0.75) * 255 + 25))
             return (v, v, v)
 
     def rgb_to_hex(self, rgb):
@@ -273,11 +273,11 @@ class PieckArtApp:
 
                     col_hex = self.rgb_to_hex(stylized_rgb)
 
-                # Eye glint sparkle (Pieck's eyes are around row 22-26, col 30-58)
-                if 22 <= r <= 26 and 32 <= c <= 58 and cell["lum"] > 0.65:
-                    sparkle = m.sin(t * 6.0 + c)
-                    if sparkle > 0.8:
-                        ch = "*"
+                # Eye glint sparkle (Pieck's eyes are around row 20-28, col 28-56)
+                if 20 <= r <= 28 and 28 <= c <= 56 and cell["lum"] > 0.52:
+                    sparkle = m.sin(t * 6.0 + c * 0.8)
+                    if sparkle > 0.7:
+                        ch = "*" if sparkle > 0.85 else "+"
                         col_hex = "#ffffff"
 
                 self.update_char(key, r, c, ch, col_hex)
