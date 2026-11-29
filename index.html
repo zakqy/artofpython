@@ -188,7 +188,7 @@
     /* Tabs Bar */
     .tab-nav {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       gap: 12px;
     }
 
@@ -842,6 +842,15 @@
           <span>letter.py</span>
         </div>
       </div>
+
+      <!-- 7. pieck.py -->
+      <div class="tab-btn" data-id="pieck">
+        <div class="tab-icon">✨</div>
+        <div class="tab-info">
+          <h3>Pieck Finger</h3>
+          <span>pieck.py</span>
+        </div>
+      </div>
     </div>
 
     <!-- Exhibition Area -->
@@ -861,6 +870,7 @@
           <img id="view-love" class="art-layer" src="love.gif" alt="love.py">
           <img id="view-neon" class="art-layer" src="neon.gif" alt="neon.py">
           <img id="view-letter" class="art-layer" src="letter.gif" alt="letter.py">
+          <img id="view-pieck" class="art-layer" src="pieck.gif" alt="pieck.py">
           <div class="stage-watermark">
             ✨ <span class="wm-name">by yuzare</span>
           </div>
@@ -958,6 +968,14 @@
         cmd: "py letter.py",
         desc: "Animasi asli <strong>letter.py</strong> bergaya sinematik ASCII terminal art. Menampilkan amplop surat cinta tertutup dengan stempel lilin hati merah bertuliskan 'FOR YOU'. Kursor bergerak mengklik stempel, memicu percikan api dan asap yang membakar amplop lalu mekar menjadi bunga bercahaya keemasan.",
         formula: "Heat Diffusion Grid + Perlin Value Noise + Spark & Smoke Particle Dynamics"
+      },
+      pieck: {
+        title: "Pieck Finger (Holographic ASCII & Particle Art)",
+        file: "pieck.py",
+        gif: "pieck.gif",
+        cmd: "py pieck.py",
+        desc: "Karya seni kode holografik berdasarkan foto karakter anime <strong>Pieck Finger (Attack on Titan)</strong>. Menggunakan algoritma deteksi kontur Sobel, kepadatan glif ASCII dinamis, scanline digital holografik, kilau mata (*eye sparkle*), serta partikel cahaya mengambang.",
+        formula: "Sobel Gradient Convolution + Luminance Character Quantization + Holographic Particle Dynamics"
       }
     };
 
