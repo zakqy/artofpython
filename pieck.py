@@ -24,8 +24,12 @@ FPS = 35
 SIZE = 9
 ASPECT = 1.65
 
-RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$"
+RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLOZ*#"
 NR = len(RAMP) - 1
+
+# Clean, delicate character set for smooth anime skin without bulky dark ink marks
+SKIN_RAMP = "   ....::::----~~~~====++++****"
+SKIN_NR = len(SKIN_RAMP) - 1
 
 COLOR_MODES = ["original", "cyberpunk", "gold", "matrix", "noir"]
 
@@ -128,8 +132,8 @@ class PieckArtApp:
         im = im.resize((self.cols, self.rows), Image.Resampling.LANCZOS)
 
         # Multi-stage image enhancement for brilliant brightness and clarity
-        im_bright = ImageEnhance.Brightness(im).enhance(1.42)
-        im_contrast = ImageEnhance.Contrast(im_bright).enhance(1.32)
+        im_bright = ImageEnhance.Brightness(im).enhance(1.45)
+        im_contrast = ImageEnhance.Contrast(im_bright).enhance(1.30)
         im_col = ImageEnhance.Color(im_contrast).enhance(1.50)
         im_edge = im.filter(ImageFilter.FIND_EDGES).convert("L")
 
@@ -142,33 +146,67 @@ class PieckArtApp:
 
                 # Relative luminance with gamma lift for brilliant midtones and shadows
                 raw_lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255.0
-                norm_lum = max(0.0, min(1.0, m.pow(raw_lum, 0.72)))
+                norm_lum = max(0.0, min(1.0, m.pow(raw_lum, 0.70)))
 
-                # Edge character vs density character
-                if edge > 60 and norm_lum > 0.12:
+                # Skin detection: warm anime skin tones (Red dominant, R > B + 8, R >= G - 4)
+                is_skin = (rgb[0] > 60 and rgb[0] > rgb[2] + 8 and rgb[0] >= rgb[1] - 4)
+
+                if is_skin:
+                    # Clean, delicate skin characters (spaces, subtle dots, colons, hyphens, stars)
+                    s_idx = int(norm_lum * SKIN_NR)
+                    ch = SKIN_RAMP[min(s_idx, SKIN_NR)]
+                    # Radiant, smooth peach anime skin (no dark spots, beautiful highlights)
+                    skin_rgb = (
+                        min(255, max(220, int(rgb[0] * 1.30))),
+                        min(255, max(190, int(rgb[1] * 1.25))),
+                        min(255, max(175, int(rgb[2] * 1.25)))
+                    )
+                    effective_rgb = skin_rgb
+                elif edge > 65 and norm_lum > 0.15:
                     ch = random.choice(["/", "\\", "|", "-", "+", "*", ")", "("])
+                    effective_rgb = rgb
                 else:
                     ramp_idx = int(norm_lum * NR)
-                    ch = RAMP[ramp_idx]
+                    ch = RAMP[min(ramp_idx, NR)]
+                    effective_rgb = rgb
 
                 row_data.append({
                     "r": r,
                     "c": c,
                     "char": ch,
-                    "rgb": rgb,
+                    "rgb": effective_rgb,
                     "lum": norm_lum,
                     "edge": edge,
-                    "rand_delay": random.uniform(0.1, 1.8),
+                    "is_skin": is_skin,
+                    "rand_delay": random.uniform(0.1, 1.6),
                     "assembled": False
                 })
             self.cells.append(row_data)
 
-    def get_stylized_color(self, rgb, lum, r, c, t):
+    def get_stylized_color(self, rgb, lum, r, c, t, is_skin=False):
         mode = COLOR_MODES[self.color_mode_idx]
 
+        if is_skin:
+            if mode == "original":
+                # Warm glowing porcelain skin with gentle subtle breath
+                pulse = 1.0 + 0.05 * m.sin(t * 2.0)
+                return (
+                    min(255, int(rgb[0] * pulse)),
+                    min(255, int(rgb[1] * pulse)),
+                    min(255, int(rgb[2] * pulse))
+                )
+            elif mode == "cyberpunk":
+                return (255, 185, 205)
+            elif mode == "gold":
+                return (255, 215, 165)
+            elif mode == "matrix":
+                return (175, 255, 195)
+            else: # "noir"
+                return (245, 245, 245)
+
         if mode == "original":
-            # Vivid Original Colors + dynamic breathing glow & bright shadows
-            pulse = 1.0 + 0.10 * m.sin(t * 2.2 + r * 0.08)
+            # Vivid Original Colors + dynamic gentle breathing glow (no moving vertical scan/wave)
+            pulse = 1.0 + 0.08 * m.sin(t * 2.0)
             cr = min(255, max(38, int(rgb[0] * pulse * 1.15)))
             cg = min(255, max(38, int(rgb[1] * pulse * 1.15)))
             cb = min(255, max(48, int(rgb[2] * pulse * 1.20)))
@@ -227,8 +265,7 @@ class PieckArtApp:
         self.cv.delete("ember")
         self.cv.delete("hud")
 
-        # 2. Render ASCII Matrix & Hologram Scan
-        scanline_y = int((t * 28) % self.rows)
+        # 2. Render Clean ASCII Matrix (Scanline completely removed as requested)
         assembly_progress = min(1.0, t / 2.6)
 
         # Mouse proximity light
@@ -242,10 +279,10 @@ class PieckArtApp:
 
                 # Assembly calculation
                 if t < cell["rand_delay"]:
-                    # Matrix rain streaming before locking in
+                    # Subtle ambient streaming before locking in
                     if random.random() < 0.08:
-                        stream_ch = random.choice(RAMP[10:35])
-                        stream_col = "#00f2fe" if self.color_mode_idx == 1 else "#33ff77"
+                        stream_ch = random.choice(RAMP[10:30])
+                        stream_col = "#00f2fe" if self.color_mode_idx == 1 else "#ff758f"
                         self.update_char(key, r, c, stream_ch, stream_col)
                     else:
                         self.update_char(key, r, c, " ", "#000000")
@@ -254,30 +291,25 @@ class PieckArtApp:
                 ch = cell["char"]
                 rgb = cell["rgb"]
 
-                # Scanline highlight
-                if abs(r - scanline_y) < 2:
-                    glow_rgb = (min(255, rgb[0] + 70), min(255, rgb[1] + 70), min(255, rgb[2] + 90))
-                    col_hex = self.rgb_to_hex(glow_rgb)
-                else:
-                    stylized_rgb = self.get_stylized_color(rgb, cell["lum"], r, c, t)
+                stylized_rgb = self.get_stylized_color(rgb, cell["lum"], r, c, t, cell["is_skin"])
 
-                    # Mouse proximity light boost
-                    dist = m.hypot(c - mx_col, r - my_row)
-                    if dist < 14:
-                        boost = (1.0 - dist / 14) * 0.35
-                        stylized_rgb = (
-                            min(255, int(stylized_rgb[0] * (1 + boost))),
-                            min(255, int(stylized_rgb[1] * (1 + boost))),
-                            min(255, int(stylized_rgb[2] * (1 + boost * 1.2)))
-                        )
+                # Mouse proximity light boost
+                dist = m.hypot(c - mx_col, r - my_row)
+                if dist < 14:
+                    boost = (1.0 - dist / 14) * 0.35
+                    stylized_rgb = (
+                        min(255, int(stylized_rgb[0] * (1 + boost))),
+                        min(255, int(stylized_rgb[1] * (1 + boost))),
+                        min(255, int(stylized_rgb[2] * (1 + boost * 1.2)))
+                    )
 
-                    col_hex = self.rgb_to_hex(stylized_rgb)
+                col_hex = self.rgb_to_hex(stylized_rgb)
 
-                # Eye glint sparkle (Pieck's eyes are around row 20-28, col 28-56)
-                if 20 <= r <= 28 and 28 <= c <= 56 and cell["lum"] > 0.52:
+                # Eye glint sparkle (Pieck's eyes are around row 20-28, col 28-56, not on skin)
+                if 20 <= r <= 28 and 28 <= c <= 56 and cell["lum"] > 0.52 and not cell["is_skin"]:
                     sparkle = m.sin(t * 6.0 + c * 0.8)
-                    if sparkle > 0.7:
-                        ch = "*" if sparkle > 0.85 else "+"
+                    if sparkle > 0.75:
+                        ch = "*" if sparkle > 0.88 else "+"
                         col_hex = "#ffffff"
 
                 self.update_char(key, r, c, ch, col_hex)
