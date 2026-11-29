@@ -5,10 +5,11 @@ Curated & Created for ART OF PYTHON by yuzare (zakqy)
 =============================================================================
 Features:
 - Procedural ASCII Matrix character assembly with Sobel edge-alignment
-- Dynamic Holographic Scanline & Digital Shimmer
+- Anime Porcelain Skin Detection (anti-artifact & bright highlight shading)
+- Gentle Ambient Breathing Light & Interactive Mouse Glow
 - Floating 3D parallax glowing cyber-embers / petals
 - 5 Switchable Color Modes: [C] (Original, Cyberpunk, Golden, Matrix, Noir)
-- Interactive Mouse Light Tracking & Breathing Animation
+- Eye Glint Sparkle (*eye sparkle* effect)
 =============================================================================
 """
 
