@@ -304,7 +304,7 @@ class PieckArtApp:
         hud_text = f"PIECK FINGER  •  MODE: {mode_name} [C]  •  [SPACE] PAUSE  •  [R] RESTART"
         self.cv.create_text(
             self.w // 2, self.h - 14,
-            text=hud_text, fill="rgba(255,255,255,0.45)",
+            text=hud_text, fill="#7f8497",
             font=("Consolas", 8, "bold"), tags="hud"
         )
         self.cv.create_text(
